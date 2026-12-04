@@ -1,0 +1,6 @@
+{
+  "name": "Mainframe",
+  "description": "Mainframe creative agency landing page featuring a mouse-scrubbed full-screen hero video and interactive A.R.I.A. prompt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
