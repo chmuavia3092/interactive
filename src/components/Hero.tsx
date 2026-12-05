@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useTypewriter} from '../hooks/useTypewriter';
+import {ScrubVideo} from './ScrubVideo';
 
 export const INITIAL_HERO_PROMPT =
   'Glad you stopped in. Good taste tends to find us. Now, what are we building?';
@@ -77,6 +78,8 @@ export function Hero() {
 
   return (
     <main className="relative z-[1] h-screen flex flex-col justify-end pb-12 md:justify-center md:pb-0 px-5 sm:px-8 md:px-10 overflow-hidden">
+      <ScrubVideo />
+
       <div className="max-w-xl relative z-10">
         <p
           className="pointer-events-none select-none mb-5 sm:mb-6"

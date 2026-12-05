@@ -1,0 +1,23 @@
+[master (root-commit) 0cdeb87] Initial commit
+ 20 files changed, 1065 insertions(+)
+ create mode 100644 .env.example
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 do_git.bat
+ create mode 100644 git_log.txt
+ create mode 100644 git_status.txt
+ create mode 100644 index.html
+ create mode 100644 metadata.json
+ create mode 100644 package.json
+ create mode 100644 public/assets/aistudio/Character_rotating_left_to_right_dc0fd246_8d33189f.mp4
+ create mode 100644 src/App.tsx
+ create mode 100644 src/components/AgencySheet.tsx
+ create mode 100644 src/components/Hero.tsx
+ create mode 100644 src/components/Navbar.tsx
+ create mode 100644 src/components/ScrubVideo.tsx
+ create mode 100644 src/hooks/useTypewriter.ts
+ create mode 100644 src/index.css
+ create mode 100644 src/main.tsx
+ create mode 100644 tsconfig.json
+ create mode 100644 vite.config.ts
+0cdeb87 Initial commit
