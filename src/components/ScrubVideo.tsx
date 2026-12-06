@@ -1,66 +1,95 @@
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef} from 'react';
 
 const VIDEO_URL = '/assets/hero/hero.mp4';
+const SENSITIVITY = 0.8;
 
 export function ScrubVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const prevXRef = useRef<number | null>(null);
+  const targetTimeRef = useRef<number>(0);
+  const isSeekingRef = useRef<boolean>(false);
 
   useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      const video = videoRef.current;
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) {
+        return;
+      }
+
+      const currentX = e.clientX;
+      if (prevXRef.current === null) {
+        prevXRef.current = currentX;
+        return;
+      }
+
+      const delta = currentX - prevXRef.current;
+      prevXRef.current = currentX;
+
+      if (delta === 0) {
+        return;
+      }
+
+      const width = window.innerWidth || 1;
+      const offset = (delta / width) * SENSITIVITY * video.duration;
+      const nextTime = Math.max(
+        0,
+        Math.min(video.duration, targetTimeRef.current + offset),
+      );
+      targetTimeRef.current = nextTime;
+
+      if (!isSeekingRef.current && !video.seeking) {
+        isSeekingRef.current = true;
+        video.currentTime = targetTimeRef.current;
+      }
+    };
+
+    const handleMouseLeave = () => {
+      prevXRef.current = null;
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, {passive: true});
+    document.addEventListener('mouseleave', handleMouseLeave);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, []);
+
+  const handleSeeked = useCallback(() => {
     const video = videoRef.current;
     if (!video) {
+      isSeekingRef.current = false;
       return;
     }
 
-    // Touch devices cannot hover, so let the reel run on its own there.
-    if (!window.matchMedia('(hover: hover)').matches) {
-      video.play().catch(() => {});
+    if (Math.abs(video.currentTime - targetTimeRef.current) > 0.015) {
+      video.currentTime = targetTimeRef.current;
+    } else {
+      isSeekingRef.current = false;
     }
   }, []);
 
-  const play = () => {
-    const video = videoRef.current;
-    if (!video) {
-      return;
-    }
-    setPlaying(true);
-    video.play().catch(() => setPlaying(false));
-  };
-
-  const pause = () => {
-    videoRef.current?.pause();
-    setPlaying(false);
-  };
-
   return (
-    <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
+    <>
+      <video
+        ref={videoRef}
+        src={VIDEO_URL}
+        muted
+        playsInline
+        preload="auto"
+        onSeeked={handleSeeked}
+        aria-hidden="true"
+        className="fixed inset-0 z-0 h-full w-full pointer-events-none"
+        style={{
+          objectFit: 'cover',
+          objectPosition: 'center center',
+        }}
+      />
       <div
-        className="absolute inset-y-0 right-0 w-full md:w-[60%]"
-        onMouseEnter={play}
-        onMouseLeave={pause}
-        onTouchStart={play}
-      >
-        <video
-          ref={videoRef}
-          src={VIDEO_URL}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          className="h-full w-full object-cover object-[50%_28%] md:object-center"
-        />
-
-        {/* Blends the reel into the white page and keeps the copy readable. */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white via-white/35 to-transparent md:bg-gradient-to-r md:from-white md:via-white/25 md:to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white to-transparent" />
-
-        <span
-          className="pointer-events-none absolute bottom-6 right-6 hidden text-[10px] uppercase tracking-[0.22em] text-black/35 md:block"
-          style={{transition: 'opacity 0.3s ease', opacity: playing ? 0.45 : 1}}
-        >
-          {playing ? 'Now playing' : 'Hover to play'}
-        </span>
-      </div>
-    </div>
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-t from-white/90 via-white/45 to-transparent md:bg-gradient-to-r md:from-white/85 md:via-white/35 md:to-transparent"
+      />
+    </>
   );
 }
