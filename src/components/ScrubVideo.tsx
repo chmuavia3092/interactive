@@ -80,15 +80,14 @@ export function ScrubVideo() {
         preload="auto"
         onSeeked={handleSeeked}
         aria-hidden="true"
-        className="fixed inset-0 z-0 h-full w-full pointer-events-none"
+        className="absolute right-0 top-0 h-full w-80 object-cover pointer-events-none"
         style={{
-          objectFit: 'cover',
-          objectPosition: 'center center',
+          maxWidth: '80vw',
         }}
       />
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-t from-white/90 via-white/45 to-transparent md:bg-gradient-to-r md:from-white/85 md:via-white/35 md:to-transparent"
+        className="absolute right-0 top-0 h-full w-full pointer-events-none bg-gradient-to-r from-white/90 via-white/45 to-transparent"
       />
     </>
   );
